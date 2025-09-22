@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>English Male TTS</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,Segoe UI,Roboto}
+    body{background:linear-gradient(135deg,#0f172a,#1e293b);min-height:100vh;color:#f8fafc}
+    header{background:#0f172a;padding:16px 24px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100}
+    .logo{font-weight:700;font-size:1.1rem;color:#38bdf8}
+    nav a{margin-left:20px;text-decoration:none;color:#f1f5f9;font-weight:500;transition:.2s}
+    nav a:hover{color:#38bdf8}
+    .container{display:flex;align-items:center;justify-content:center;padding:40px}
+    .card{background:#1e293b;border-radius:20px;box-shadow:0 8px 32px rgba(0,0,0,0.4);padding:24px;max-width:700px;width:100%}
+    h1{font-size:1.6rem;margin-bottom:16px;color:#38bdf8;text-align:center}
+    textarea{width:100%;min-height:130px;border:none;border-radius:14px;padding:14px;font-size:1rem;resize:vertical;background:#0f172a;color:#f8fafc}
+    label{font-size:0.85rem;margin-top:12px;display:block;margin-bottom:6px;color:#94a3b8}
+    input[type=range]{width:100%}
+    .controls{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+    button{flex:1;background:#38bdf8;color:#0f172a;font-weight:600;padding:12px;border:none;border-radius:12px;cursor:pointer;transition:.2s}
+    button:hover{background:#0ea5e9}
+    button.stop{background:#ef4444;color:white}
+    button.stop:hover{background:#dc2626}
+    .sliders{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+    footer{text-align:center;font-size:0.75rem;color:#64748b;margin-top:24px;padding:12px 0;border-top:1px solid #334155}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">🎤 English Male TTS</div>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+  </header>
+
+  <div class="container">
+    <div class="card">
+      <h1>English Male Text-to-Speech</h1>
+      <textarea id="text">Hello, this is an English male voice example.</textarea>
+
+      <div class="sliders">
+        <div>
+          <label>Speed : <span id="rateVal">1</span></label>
+          <input id="rate" type="range" min="0.5" max="2" step="0.1" value="1">
+        </div>
+        <div>
+          <label>Pitch: <span id="pitchVal">1</span></label>
+          <input id="pitch" type="range" min="0" max="2" step="0.1" value="1">
+        </div>
+      </div>
+
+      <div class="controls">
+        <button id="speakBtn">🔊 Speak</button>
+        <button id="stopBtn" class="stop">⏹ Stop</button>
+      </div>
+
+      <footer>
+        <p>© 2025 English Male TTS | Created by <strong>Karthikeyan.G</strong></p>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    const synth = window.speechSynthesis;
+    const textEl = document.getElementById('text');
+    const rateEl = document.getElementById('rate');
+    const pitchEl = document.getElementById('pitch');
+    const rateVal = document.getElementById('rateVal');
+    const pitchVal = document.getElementById('pitchVal');
+    const speakBtn = document.getElementById('speakBtn');
+    const stopBtn = document.getElementById('stopBtn');
+
+    let voices = [];
+    let selectedVoice = null;
+
+    function loadVoices(){
+      voices = synth.getVoices() || [];
+      selectedVoice = voices.find(v => {
+        const name = v.name.toLowerCase();
+        const lang = v.lang.toLowerCase();
+        return lang.startsWith('en') && /(male|david|mark|george|michael|daniel|john|google us english male)/.test(name);
+      }) || voices.find(v => v.lang.toLowerCase().startsWith('en'));
+    }
+
+    loadVoices();
+    if (synth.onvoiceschanged !== undefined) {
+      synth.onvoiceschanged = loadVoices;
+    }
+
+    rateEl.addEventListener('input',()=>rateVal.textContent=rateEl.value);
+    pitchEl.addEventListener('input',()=>pitchVal.textContent=pitchEl.value);
+
+    speakBtn.addEventListener('click',()=>{
+      synth.cancel();
+      const txt = textEl.value.trim();
+      if(!txt) return;
+      const utter = new SpeechSynthesisUtterance(txt);
+      if(selectedVoice) utter.voice = selectedVoice;
+      utter.rate = parseFloat(rateEl.value);
+      utter.pitch = parseFloat(pitchEl.value);
+      synth.speak(utter);
+    });
+
+    stopBtn.addEventListener('click',()=>synth.cancel());
+  </script>
+</body>
+</html>
